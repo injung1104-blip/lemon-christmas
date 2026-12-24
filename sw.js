@@ -4,7 +4,7 @@
 'use strict';
 
 var CACHE_PREFIX = 'lemon-xmas-';
-var CACHE_VERSION = 'v1';
+var CACHE_VERSION = 'v2';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 /* 배포 폴더 기준 상대 경로 — index.html·manifest·배경·상자·아이콘 전부 */

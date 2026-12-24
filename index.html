@@ -52,6 +52,7 @@
   --fir:#2e5b48; --fir-deep:#1f4034;
   --cream:#fff8e6; --ink:#3a2a14; --ink-soft:#6b4c22; --amber-ink:#7d5110;
   --snow:#f4f9fd;
+  --scene: url("bg.jpg");   /* the painted winter night — shared by the sharp scene layer and its blurred ambient twin */
   --px: 0; --py: 0; --cam-y: 60%;
 }
 
@@ -92,10 +93,19 @@ body.cam-push .camera-bg{
 }
 .bg-img{
   position: absolute; inset: 0;
-  background: #081421 url("bg.jpg") center center / cover no-repeat;
+  background: #081421 var(--scene) 50% 15% / cover no-repeat;   /* portrait phones: keep the star at the top in view */
   transform-origin: 50% 46%;
   animation: kenBurns 28s ease-in-out infinite alternate;
   will-change: transform;
+}
+/* wide screens only (see the wide media query): the same painting, blurred & dimmed, behind the sharp scene */
+.bg-ambient{
+  display: none;
+  position: absolute; inset: 0;
+  background: #081421 var(--scene) center 46% / cover no-repeat;
+  filter: blur(28px) brightness(0.62) saturate(1.15);
+  transform: scale(1.12);
+  transform-origin: 50% 46%;
 }
 @keyframes kenBurns{
   0%{ transform: scale(1.00) translate3d(0, 0, 0); }
@@ -685,13 +695,35 @@ body.opened .hint-pos{ display: none; }
   text-shadow: 0 1px 1px rgba(255,255,255,.6), 0 0 8px rgba(255,255,255,.45);
 }
 
+/* ── wide screens (landscape, tablet+): the 9:16 painting (756×1344) is shown WHOLE —
+      the star, the tree and the snow all in frame — as a centred column, with a blurred,
+      dimmed copy filling the side margins. No more cover-crop cutting the tree off. ── */
+@media (min-width: 600px), (min-aspect-ratio: 3/4){
+  .bg{ inset: 0; }
+  .bg-ambient{ display: block; }
+  .bg-img{
+    inset: 0; left: 0; right: 0; margin: 0 auto;
+    width: calc(100dvh * 0.5625);            /* 756 : 1344 = 9 : 16 */
+    background-size: contain;
+    background-position: center center;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  }
+  .glow-layer{ left: 50%; right: auto; width: calc(100dvh * 0.5625); transform: translateX(-50%); }
+  .bg-glow.g1{ width: clamp(120px, 23dvh, 340px); }
+  .bg-glow.g2{ width: clamp(80px, 15dvh, 240px); }
+  .bg-glow.g3{ width: clamp(80px, 14dvh, 230px); }
+  .bg-glow.g4{ width: clamp(70px, 13dvh, 210px); }
+  .bg-glow.g5{ width: clamp(66px, 12dvh, 190px); }
+  .bg-glow.g6{ width: clamp(70px, 12dvh, 180px); }
+  .tree-glow{ top: clamp(30px, 6dvh, 90px); width: min(70vw, 60dvh); height: 58%; }
+  .tree-hotspot{ top: 10%; width: clamp(200px, 44dvh, 400px); height: 52%; border-radius: 46% 46% 40% 40%; }
+  .gift-btn{ top: 55.5%; width: clamp(96px, 22dvh, 230px); }
+}
+
 /* ── wider windows: the diorama becomes a centre stage ── */
 @media (min-width: 720px){
-  .bg-img{ background-position: center 60%; }
   .overlay{ padding-left: 24px; padding-right: 24px; }
-  .tree-hotspot{ top: 0; width: min(56vw, 720px); height: 56%; border-radius: 0 0 30% 30%; }
-  .tree-glow{ top: 0; width: min(70vw, 760px); height: 70%; }
-  .gift-btn{ top: 45%; width: clamp(190px, 30dvh, 250px); }
   .card-wrap{ max-width: 430px; margin-top: 22px; }
   .card{ padding: 30px 26px 22px; }
   .brand{ font-size: 17px; }
@@ -783,6 +815,7 @@ body.opened .hint-pos{ display: none; }
 <body>
 
 <div class="camera-bg" id="cameraBg" aria-hidden="true">
+  <div class="bg-ambient" aria-hidden="true"></div>
   <div class="bg" id="bg">
     <div class="bg-img" id="bgImg"></div>
   </div>
